@@ -1,0 +1,41 @@
+<article class="cms-card kpi-card">
+  <div class="kpi-top">
+    <span class="kpi-label">{{ label() }}</span>
+    @if (liveBadge()) {
+      <span class="cms-badge cms-badge-success">
+        <span class="live-dot"></span>
+        Live
+      </span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="cms-skeleton kpi-skeleton-value"></div>
+    <div class="cms-skeleton kpi-skeleton-meta"></div>
+  } @else {
+    <div class="kpi-value">{{ value() }}</div>
+
+    <div class="kpi-footer">
+      @if (comparison(); as comp) {
+        <span
+          class="trend-pill"
+          [class.up]="comp.direction === 'up'"
+          [class.down]="comp.direction === 'down'"
+        >
+          @if (comp.direction === 'up') {
+            ↑
+          } @else if (comp.direction === 'down') {
+            ↓
+          } @else {
+            •
+          }
+          {{ comp.deltaPercent }}%
+        </span>
+        <span class="comp-label">{{ comp.label }}</span>
+      }
+      @if (subtitle()) {
+        <span class="kpi-subtitle">{{ subtitle() }}</span>
+      }
+    </div>
+  }
+</article>

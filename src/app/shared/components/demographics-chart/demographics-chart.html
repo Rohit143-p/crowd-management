@@ -1,0 +1,40 @@
+@if (loading()) {
+  <div class="demo-grid">
+    <div class="cms-skeleton chart-skeleton"></div>
+    <div class="cms-skeleton donut-skeleton"></div>
+  </div>
+} @else if (!data() || (data()!.series.length === 0 && data()!.maleTotal + data()!.femaleTotal === 0)) {
+  <div class="chart-empty">No demographics analytics available for this range.</div>
+} @else {
+  <div class="demo-grid">
+    <div class="timeline-pane">
+      <div class="pane-title">Male vs Female Over Time</div>
+      <div class="canvas-box">
+        <canvas #timelineCanvas aria-label="Male vs Female demographics timeline chart"></canvas>
+      </div>
+    </div>
+
+    <div class="donut-pane">
+      <div class="pane-title">Gender Distribution</div>
+      <div class="donut-box">
+        <canvas #donutCanvas aria-label="Demographics gender distribution chart"></canvas>
+      </div>
+      <div class="donut-legend">
+        <div class="legend-row">
+          <span class="legend-key">
+            <span class="swatch male"></span>
+            Male
+          </span>
+          <strong>{{ malePercent() }}% ({{ data()!.maleTotal | number }})</strong>
+        </div>
+        <div class="legend-row">
+          <span class="legend-key">
+            <span class="swatch female"></span>
+            Female
+          </span>
+          <strong>{{ femalePercent() }}% ({{ data()!.femaleTotal | number }})</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+}

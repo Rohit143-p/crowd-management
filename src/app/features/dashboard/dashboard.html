@@ -1,0 +1,161 @@
+<div class="dashboard-page">
+  <header class="page-header">
+    <div>
+      <h1>Overview Dashboard</h1>
+      <p>Live venue occupancy, footfall velocity, dwell time, and demographic trends.</p>
+    </div>
+
+    <div class="header-controls">
+      <div class="preset-group" role="group" aria-label="Time range filter">
+        <button
+          type="button"
+          class="preset-btn"
+          [class.active]="preset() === 'today'"
+          (click)="selectPreset('today')"
+        >
+          Today
+        </button>
+        <button
+          type="button"
+          class="preset-btn"
+          [class.active]="preset() === '24h'"
+          (click)="selectPreset('24h')"
+        >
+          24 Hours
+        </button>
+        <button
+          type="button"
+          class="preset-btn"
+          [class.active]="preset() === '7d'"
+          (click)="selectPreset('7d')"
+        >
+          7 Days
+        </button>
+      </div>
+
+      <button type="button" class="cms-btn cms-btn-secondary" (click)="loadDashboardData()">
+        Refresh
+      </button>
+
+      <a routerLink="/entries" class="cms-btn cms-btn-primary">
+        Crowd Entries →
+      </a>
+    </div>
+  </header>
+
+  @if (errorBanner()) {
+    <div class="error-strip cms-card" role="alert">
+      <span>{{ errorBanner() }}</span>
+      <button type="button" class="cms-btn cms-btn-secondary" (click)="loadDashboardData()">
+        Retry
+      </button>
+    </div>
+  }
+
+  <section class="kpi-grid" aria-label="Summary metrics">
+    <app-kpi-card
+      label="Live Occupancy"
+      [value]="(liveOccupancyValue() | number) || '0'"
+      [comparison]="occupancyData()?.comparison ?? null"
+      [subtitle]="liveOccupancySubtitle()"
+      [liveBadge]="hasSocketStream()"
+      [loading]="loading()"
+    />
+
+    <app-kpi-card
+      label="Today's Footfall"
+      [value]="(footfallSummary()?.totalFootfall ?? 0 | number) || '0'"
+      [comparison]="footfallSummary()?.comparison ?? null"
+      [loading]="loading()"
+    />
+
+    <app-kpi-card
+      label="Average Dwell Time"
+      [value]="dwellSummary()?.formattedDwell ?? '--'"
+      [comparison]="dwellSummary()?.comparison ?? null"
+      [loading]="loading()"
+    />
+  </section>
+
+  <section class="charts-stack">
+    <article class="cms-card chart-card">
+      <header class="card-header">
+        <div>
+          <h2>Occupancy Timeline</h2>
+          <p>Historical occupancy progression updated in real time via Socket.IO</p>
+        </div>
+        @if (hasSocketStream()) {
+          <span class="cms-badge cms-badge-info">Real-time Sync</span>
+        }
+      </header>
+      <app-occupancy-chart [series]="occupancyData()?.series ?? []" [loading]="loading()" />
+    </article>
+
+    <article class="cms-card chart-card">
+      <header class="card-header">
+        <div>
+          <h2>Demographics Breakdown &amp; Timeline</h2>
+          <p>Male vs Female visitor trends and aggregate gender distribution</p>
+        </div>
+      </header>
+      <app-demographics-chart [data]="demographicsData()" [loading]="loading()" />
+    </article>
+  </section>
+
+  <section class="live-bottom-grid">
+    <article class="cms-card panel-card">
+      <header class="card-header">
+        <div>
+          <h2>Live Zone Occupancy</h2>
+          <p>Latest zone/floor counts pushed by <code>live_occupancy</code> events</p>
+        </div>
+      </header>
+
+      @if (alertState.zoneOccupancyList().length === 0) {
+        <p class="empty-note">Waiting for Socket.IO zone occupancy updates...</p>
+      } @else {
+        <div class="zone-grid">
+          @for (zone of alertState.zoneOccupancyList(); track zone.zone + (zone.floor ?? '')) {
+            <div class="zone-tile">
+              <div class="zone-top">
+                <span class="zone-name">{{ zone.zone }}</span>
+                <span class="zone-count">{{ zone.occupancy }}</span>
+              </div>
+              <span class="zone-meta">
+                {{ zone.floor || zone.site || 'Live Floor' }} ·
+                {{ zone.timestamp | date: 'shortTime' }}
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="cms-card panel-card">
+      <header class="card-header">
+        <div>
+          <h2>Recent Movement Alerts</h2>
+          <p>Latest entry/exit events from Socket.IO <code>alert</code> channel</p>
+        </div>
+      </header>
+
+      @if (alertState.alerts().length === 0) {
+        <p class="empty-note">No real-time movement alerts logged in this session yet.</p>
+      } @else {
+        <ul class="recent-alerts">
+          @for (alert of alertState.alerts().slice(0, 4); track alert.id) {
+            <li class="recent-alert-row">
+              <div>
+                <strong>{{ alert.zone }}</strong>
+                <span class="recent-alert-msg">{{ alert.message }}</span>
+              </div>
+              <span class="cms-badge cms-badge-neutral">
+                {{ alert.actionType }} · {{ alert.timestamp | date: 'shortTime' }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </article>
+  </section>
+</div>

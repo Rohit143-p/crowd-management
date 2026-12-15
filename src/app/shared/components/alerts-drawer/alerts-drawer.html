@@ -1,0 +1,66 @@
+@if (open()) {
+  <div class="drawer-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+  <aside class="alerts-drawer" role="dialog" aria-label="Real-time Crowd Alerts">
+    <header class="drawer-header">
+      <div>
+        <h2>Live Alerts</h2>
+        <p>{{ unreadCount() }} unread · Socket.IO stream</p>
+      </div>
+      <button
+        type="button"
+        class="cms-btn cms-btn-ghost close-btn"
+        (click)="closed.emit()"
+        aria-label="Close alerts panel"
+      >
+        ✕
+      </button>
+    </header>
+
+    <div class="drawer-actions">
+      <button
+        type="button"
+        class="cms-btn cms-btn-secondary action-sm"
+        (click)="markAllRead.emit()"
+        [disabled]="unreadCount() === 0"
+      >
+        Mark all read
+      </button>
+      <button
+        type="button"
+        class="cms-btn cms-btn-ghost action-sm"
+        (click)="clearAll.emit()"
+        [disabled]="alerts().length === 0"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      @if (alerts().length === 0) {
+        <div class="empty-alerts">
+          <p>No alerts received yet.</p>
+          <span>Entry/exit movement and threshold alerts from Socket.IO appear here automatically.</span>
+        </div>
+      } @else {
+        <ul class="alert-list">
+          @for (alert of alerts(); track alert.id) {
+            <li class="alert-item" [class.unread]="!alert.read">
+              <div class="alert-top">
+                <span class="cms-badge" [ngClass]="severityClass(alert.severity)">
+                  {{ alert.severity | uppercase }}
+                </span>
+                <span class="alert-time">{{ alert.timestamp | date: 'shortTime' }}</span>
+              </div>
+              <p class="alert-msg">{{ alert.message }}</p>
+              <div class="alert-meta">
+                <span>Action: <strong>{{ alert.actionType }}</strong></span>
+                <span>Zone: <strong>{{ alert.zone }}</strong></span>
+                <span>Site: <strong>{{ alert.site }}</strong></span>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </aside>
+}

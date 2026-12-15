@@ -1,0 +1,9 @@
+<div class="chart-wrapper">
+  @if (loading()) {
+    <div class="cms-skeleton chart-skeleton"></div>
+  } @else if (series().length === 0) {
+    <div class="chart-empty">No occupancy timeline points available for this range.</div>
+  } @else {
+    <canvas #chartCanvas aria-label="Overall occupancy over time chart"></canvas>
+  }
+</div>

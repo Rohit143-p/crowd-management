@@ -1,0 +1,245 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: var(--cms-bg);
+}
+
+.login-brand-panel {
+  background: radial-gradient(circle at top left, #134e4a 0%, #0b1426 60%);
+  color: #f8fafc;
+  padding: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.16);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #5eead4;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2dd4bf;
+}
+
+.brand-headline {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.brand-copy {
+  margin: 0;
+  max-width: 34rem;
+  color: #cbd5e1;
+  line-height: 1.65;
+}
+
+.feature-grid {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+  max-width: 34rem;
+}
+
+.feature-item {
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--cms-radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.feature-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.feature-desc {
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.login-card-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 2.25rem;
+  box-shadow: var(--cms-shadow-md);
+}
+
+.login-header {
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0.9rem 0 0.4rem;
+    font-size: 1.45rem;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0;
+    color: var(--cms-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+
+.logo-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--cms-primary-soft);
+  color: var(--cms-primary-hover);
+  display: grid;
+  place-items: center;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1.15rem;
+  border-radius: var(--cms-radius-sm);
+  background: var(--cms-danger-soft);
+  color: #991b1b;
+  font-size: 0.85rem;
+  line-height: 1.4;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+.form-field {
+  margin-bottom: 1.05rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-input {
+  padding-right: 2.75rem;
+}
+
+.visibility-toggle {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--cms-text-subtle);
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--cms-text);
+    background: var(--cms-surface-muted);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--cms-danger);
+}
+
+.submit-btn,
+.demo-btn {
+  width: 100%;
+  padding: 0.7rem 1rem;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+.demo-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.35rem 0 0.85rem;
+  color: var(--cms-text-subtle);
+  font-size: 0.78rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--cms-border);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 960px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand-panel {
+    display: none;
+  }
+}

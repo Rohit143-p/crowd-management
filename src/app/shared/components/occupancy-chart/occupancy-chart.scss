@@ -1,0 +1,20 @@
+.chart-wrapper {
+  position: relative;
+  height: 270px;
+  width: 100%;
+}
+
+.chart-skeleton {
+  height: 100%;
+  width: 100%;
+}
+
+.chart-empty {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--cms-text-subtle);
+  font-size: 0.88rem;
+  border: 1px dashed var(--cms-border);
+  border-radius: var(--cms-radius-sm);
+}

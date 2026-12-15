@@ -1,0 +1,146 @@
+<div class="login-page">
+  <section class="login-brand-panel" aria-hidden="true">
+    <div class="brand-badge">
+      <span class="pulse-dot"></span>
+      KSpot Crowd Analytics
+    </div>
+    <h2 class="brand-headline">Unified Real-Time Venue Intelligence</h2>
+    <p class="brand-copy">
+      Monitor live occupancy, daily footfall, average dwell time, demographic trends, and instant
+      Socket.IO movement alerts across all sites from a single operational console.
+    </p>
+
+    <div class="feature-grid">
+      <div class="feature-item">
+        <span class="feature-title">Live Socket.IO Telemetry</span>
+        <span class="feature-desc">Zero-polling occupancy &amp; zone alert stream</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-title">Time-Series &amp; Demographics</span>
+        <span class="feature-desc">Occupancy curves and Male vs Female breakdowns</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-title">Visit-Level Audit Log</span>
+        <span class="feature-desc">Paginated entry/exit records and active visitors</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="login-card-panel">
+    <div class="cms-card login-card">
+      <header class="login-header">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+        <h1>Welcome to the Crowd Management System</h1>
+        <p>Sign in with your Kloudspot tenant credentials to access the live dashboard.</p>
+      </header>
+
+      @if (errorMessage()) {
+        <div class="error-banner" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-field">
+          <label for="login-email">Email / Login ID</label>
+          <input
+            id="login-email"
+            type="text"
+            class="cms-input"
+            formControlName="email"
+            autocomplete="username"
+            placeholder="operator@company.com"
+          />
+          @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+            <span class="field-error">Please enter your email or login ID.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="login-password">Password</label>
+          <div class="password-wrapper">
+            <input
+              id="login-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="cms-input password-input"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+            />
+            <button
+              type="button"
+              class="visibility-toggle"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              [attr.aria-pressed]="showPassword()"
+            >
+              @if (showPassword()) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              }
+            </button>
+          </div>
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+            <span class="field-error">Password is required.</span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="cms-btn cms-btn-primary submit-btn"
+          [disabled]="isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <span class="spinner" aria-hidden="true"></span>
+            Signing in...
+          } @else {
+            Sign In to Dashboard
+          }
+        </button>
+      </form>
+
+      <div class="demo-divider">
+        <span>Netlify Database Operator or Demo Preview</span>
+      </div>
+
+      <button
+        type="button"
+        class="cms-btn cms-btn-secondary demo-btn"
+        style="margin-bottom: 0.55rem;"
+        (click)="fillSeededCredentials()"
+        [disabled]="isSubmitting()"
+      >
+        Use Seeded DB Account (operator@kloudspot.com)
+      </button>
+
+      <button
+        type="button"
+        class="cms-btn cms-btn-secondary demo-btn"
+        (click)="launchDemoMode()"
+        [disabled]="isSubmitting()"
+      >
+        Preview with Interactive Demo Data
+      </button>
+    </div>
+  </main>
+</div>

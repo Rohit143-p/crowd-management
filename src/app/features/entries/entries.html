@@ -1,0 +1,284 @@
+<div class="entries-page">
+  <header class="page-header">
+    <div>
+      <h1>Crowd Entries</h1>
+      <p>Visit-level entry, exit, active venue presence, and dwell time audit records.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="cms-btn cms-btn-primary" (click)="toggleCheckInForm()">
+        {{ showCheckInForm() ? 'Close Check-In' : '+ Record Check-In' }}
+      </button>
+      <button type="button" class="cms-btn cms-btn-secondary" (click)="fetchEntries()">
+        Refresh Records
+      </button>
+    </div>
+  </header>
+
+  @if (showCheckInForm()) {
+    <section class="cms-card checkin-bar" aria-label="Record new visitor check-in">
+      <div class="filter-item">
+        <label for="checkin-name">Visitor Name</label>
+        <input
+          id="checkin-name"
+          type="text"
+          class="cms-input"
+          placeholder="e.g. Kabir Sharma"
+          [ngModel]="newVisitorName()"
+          (ngModelChange)="newVisitorName.set($event)"
+          (keyup.enter)="submitCheckIn()"
+        />
+      </div>
+
+      <div class="filter-item">
+        <label for="checkin-gender">Gender</label>
+        <select
+          id="checkin-gender"
+          class="cms-select"
+          [ngModel]="newVisitorGender()"
+          (ngModelChange)="newVisitorGender.set($event)"
+        >
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <label for="checkin-zone">Zone</label>
+        <select
+          id="checkin-zone"
+          class="cms-select"
+          [ngModel]="newVisitorZone()"
+          (ngModelChange)="newVisitorZone.set($event)"
+        >
+          @for (zone of availableZones(); track zone.name) {
+            <option [value]="zone.name">{{ zone.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-action">
+        <button
+          type="button"
+          class="cms-btn cms-btn-primary"
+          [disabled]="!newVisitorName().trim() || savingEntry()"
+          (click)="submitCheckIn()"
+        >
+          {{ savingEntry() ? 'Saving...' : 'Check In Visitor' }}
+        </button>
+      </div>
+    </section>
+  }
+
+  <section class="cms-card filter-bar" aria-label="Filter visitor records">
+    <div class="filter-item search-box">
+      <label for="entries-search">Search visitor or zone</label>
+      <input
+        id="entries-search"
+        type="search"
+        class="cms-input"
+        placeholder="Search by visitor name..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        (keyup.enter)="applyFilters()"
+      />
+    </div>
+
+    <div class="filter-item">
+      <label for="entries-gender">Gender</label>
+      <select
+        id="entries-gender"
+        class="cms-select"
+        [ngModel]="genderFilter()"
+        (ngModelChange)="genderFilter.set($event); applyFilters()"
+      >
+        <option value="all">All Genders</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div class="filter-item">
+      <label for="entries-status">Presence Status</label>
+      <select
+        id="entries-status"
+        class="cms-select"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event); applyFilters()"
+      >
+        <option value="all">All Visitors</option>
+        <option value="inside">Still Inside</option>
+        <option value="exited">Exited</option>
+      </select>
+    </div>
+
+    <div class="filter-item">
+      <label for="entries-range">Timeframe</label>
+      <select
+        id="entries-range"
+        class="cms-select"
+        [ngModel]="preset()"
+        (ngModelChange)="preset.set($event); applyFilters()"
+      >
+        <option value="today">Today</option>
+        <option value="24h">Last 24 Hours</option>
+        <option value="7d">Last 7 Days</option>
+      </select>
+    </div>
+
+    <div class="filter-action">
+      <button type="button" class="cms-btn cms-btn-primary" (click)="applyFilters()">
+        Apply
+      </button>
+    </div>
+  </section>
+
+  @if (errorMessage()) {
+    <div class="error-strip cms-card" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="cms-btn cms-btn-secondary" (click)="fetchEntries()">
+        Retry
+      </button>
+    </div>
+  }
+
+  <section class="cms-card table-card">
+    <div class="table-responsive">
+      <table class="entries-table">
+        <thead>
+          <tr>
+            <th>Visitor Name</th>
+            <th>Gender</th>
+            <th>Entry Time</th>
+            <th>Exit Time</th>
+            <th>Dwell Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+              <tr>
+                <td colspan="5">
+                  <div class="cms-skeleton row-skeleton"></div>
+                </td>
+              </tr>
+            }
+          } @else if (records().length === 0) {
+            <tr>
+              <td colspan="5" class="empty-cell">
+                No visitor entry/exit records matched your current filters.
+              </td>
+            </tr>
+          } @else {
+            @for (record of records(); track record.id) {
+              <tr>
+                <td>
+                  <div class="visitor-cell">
+                    <span class="visitor-avatar" aria-hidden="true">
+                      {{ initialsFor(record.visitorName) }}
+                    </span>
+                    <div>
+                      <span class="visitor-name">{{ record.visitorName }}</span>
+                      @if (record.zone) {
+                        <span class="visitor-zone">{{ record.zone }}</span>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    class="cms-badge"
+                    [ngClass]="
+                      record.gender === 'Male'
+                        ? 'cms-badge-info'
+                        : record.gender === 'Female'
+                          ? 'gender-female'
+                          : 'cms-badge-neutral'
+                    "
+                  >
+                    {{ record.gender }}
+                  </span>
+                </td>
+                <td>{{ record.entryTime | date: 'medium' }}</td>
+                <td>
+                  @if (record.exitTime) {
+                    {{ record.exitTime | date: 'medium' }}
+                  } @else {
+                    <div class="inside-cell">
+                      <span class="cms-badge cms-badge-success">Still Inside</span>
+                      <button
+                        type="button"
+                        class="cms-btn cms-btn-secondary exit-btn"
+                        [disabled]="exitingId() === record.id"
+                        (click)="markVisitorExit(record)"
+                      >
+                        {{ exitingId() === record.id ? 'Saving...' : 'Mark Exit' }}
+                      </button>
+                    </div>
+                  }
+                </td>
+                <td>
+                  <span class="dwell-cell">{{ record.dwellFormatted }}</span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pagination-bar">
+      <div class="pagination-summary">
+        <span>{{ rangeSummary() }}</span>
+        <label class="size-picker">
+          Rows:
+          <select
+            class="cms-select size-select"
+            [ngModel]="pageSize()"
+            (ngModelChange)="onPageSizeChange($event)"
+            aria-label="Rows per page"
+          >
+            <option [value]="10">10</option>
+            <option [value]="25">25</option>
+            <option [value]="50">50</option>
+          </select>
+        </label>
+      </div>
+
+      <nav class="pagination-controls" aria-label="Entries pagination">
+        <button
+          type="button"
+          class="cms-btn cms-btn-secondary page-btn"
+          (click)="goToPage(pageNumber() - 1)"
+          [disabled]="pageNumber() <= 1 || loading()"
+        >
+          Previous
+        </button>
+
+        @for (p of visiblePages(); track p) {
+          <button
+            type="button"
+            class="cms-btn page-btn"
+            [class.cms-btn-primary]="p === pageNumber()"
+            [class.cms-btn-secondary]="p !== pageNumber()"
+            (click)="goToPage(p)"
+            [disabled]="loading()"
+          >
+            {{ p }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="cms-btn cms-btn-secondary page-btn"
+          (click)="goToPage(pageNumber() + 1)"
+          [disabled]="pageNumber() >= totalPages() || loading()"
+        >
+          Next
+        </button>
+      </nav>
+    </footer>
+  </section>
+</div>
